@@ -29,7 +29,7 @@ uv run --script scripts/research_profile.py configure
 | `list` | 返回档案原始条目 `archive`、已有成果记录 `items` 和审核状态 |
 | `prepare-submit` | 合并字段并生成预览，返回按条目 ID 索引的原值 `before` 和包含最终字段的 `request.items` |
 | `submit` | 接受完整的预览输出，提交本次确认的条目，返回送审编号和审核状态 |
-| `profile` | 返回当前个人简介、研究方向和主页链接，以及保存所需的版本信息 |
+| `profile` | 返回身份信息申请中的个人简介、研究方向、主页链接和核实状态 |
 | `prepare-profile` | 合并要修改的个人资料字段，返回改动前后的值 `before`、`after` 和保存请求 `request` |
 | `submit-profile` | 接受完整的个人资料预览，保存本次确认的字段 |
 
@@ -41,7 +41,7 @@ uv run --script scripts/research_profile.py configure
 
 ## 个人资料
 
-个人简介、研究方向和主页链接使用 `profile`、`prepare-profile` 和 `submit-profile`，不要放进论文或项目的送审命令。姓名、人员类型、单位和身份编号不通过本技能修改。
+个人简介、研究方向和主页链接使用 `profile`、`prepare-profile` 和 `submit-profile`，不要放进论文或项目的送审命令。`profile` 读取身份信息申请。`prepare-profile` 和 `submit-profile` 仍读写科研资料。姓名、人员类型、单位和身份编号不通过本技能修改。
 
 1. 用 `profile` 读取当前内容。按[个人资料字段](references/fields.md)收集导师要改的项，只提交有变化的字段。空字符串表示清空该栏。
 2. 用 `prepare-profile` 生成预览。展示导师姓名和每个字段的改动前后。明确请导师确认是否保存这份预览。导师修改内容时，重新生成并展示预览。预览不会写入创智龙。

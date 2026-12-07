@@ -23,6 +23,7 @@ VERSION = '0.2.0'
 DEFAULT_BASE = 'https://118.196.149.115:8430'
 DEVELOPMENT_CERT = Path(__file__).resolve().parent / 'certs' / 'cz-long-118-8430.pem'
 CONTRIBUTIONS = '/oi/api/me/research-contributions'
+INFORMATION = '/oi/api/me/information'
 PROFILE = '/oi/api/me/research-profile'
 PROFILE_FIELDS = (
     'bio', 'research_focus', 'homepage_url', 'scholar_url', 'github_url',
@@ -242,6 +243,22 @@ def submit_plan(config, plan):
     return {'items': submitted}
 
 
+def application_document(config):
+    """Read the verified application shown in 身份信息申请, not the people archive."""
+    data = request(config, INFORMATION)
+    linked = data.get('linked_person') or {}
+    fields = data.get('fields') if isinstance(data.get('fields'), dict) else {}
+    profile = {'id': linked.get('id') or '', 'name': linked.get('display_name') or fields.get('name') or ''}
+    if not profile['id'] or not profile['name'] or type(data.get('binding_revision')) is not int:
+        raise ClientError('服务未返回完整的个人资料，请确认已部署个人资料接口。')
+    if config.get('profile_id', profile['id']) != profile['id']:
+        raise ClientError('服务返回的档案与配置不符，请重新配置并核对姓名。')
+    shown = {key: fields[key] if isinstance(fields.get(key), str) else '' for key in PROFILE_FIELDS}
+    return {'profile': profile, 'binding_revision': data['binding_revision'],
+            'status': data.get('status') if isinstance(data.get('status'), str) else '',
+            'fields': shown}
+
+
 def profile_document(config):
     data = request(config, PROFILE)
     profile = data.get('profile')
@@ -329,10 +346,11 @@ def main():
                 result = submit_plan(config, read_input(args.input))
             elif args.command == 'submit-profile':
                 result = submit_profile(config, read_input(args.input))
-            elif args.command in {'profile', 'prepare-profile'}:
+            elif args.command == 'profile':
+                result = application_document(config)
+            elif args.command == 'prepare-profile':
                 current = profile_document(config)
-                result = current if args.command == 'profile' else plan_profile(
-                    config, current, read_input(args.input))
+                result = plan_profile(config, current, read_input(args.input))
             else:
                 data = listing(config)
                 if args.command == 'check':
